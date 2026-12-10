@@ -42,7 +42,7 @@
     const htmlDocuments={};
     for(const file of documents){const html=resolve(new TextDecoder().decode(decode64(file.data)));htmlDocuments[file.path]=html;urls.set(file.path,blobUrl(html,file.type));}
     const html=resolve(bundle.html).replace('<script>window.PORTAL_FILES=',()=>'<script>window.PORTAL_DOCUMENTS='+JSON.stringify(htmlDocuments).replace(/</g,'\\u003c')+';window.PORTAL_FILES=');
-    return {html};
+    return {html,mainUrl:blobUrl(html,'text/html;charset=utf-8')};
   }
 
   function prepareDocument(bundle) {
@@ -122,7 +122,7 @@
       const json = await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
       const bundle = JSON.parse(json);
       const documentUrl = prepareDocument(bundle);sessionKey=key;
-      if(documentUrl.html)byId('report').srcdoc=documentUrl.html;else byId('report').src = documentUrl;
+      if(documentUrl.mainUrl)byId('report').src=documentUrl.mainUrl;else if(documentUrl.html)byId('report').srcdoc=documentUrl.html;else byId('report').src=documentUrl;
       byId('viewer').hidden = false; byId('gate').hidden = true;
       say('');
     } catch (error) {
