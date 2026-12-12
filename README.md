@@ -1,3 +1,3 @@
-# Password-protected document viewer
+# Heilung · 治疗与生活记录
 
-Only the viewer and encrypted bundle are stored here. Original reports and the access password are not included.
+[打开网站](https://gluck97.github.io/protected-records/)
