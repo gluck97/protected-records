@@ -654,7 +654,7 @@ function sheetsFor(category,D){
    for(const [i,rows] of chunks(records,4).entries())out.push({id:section.id+'-'+i,kind:'records',title:section.title,category:category.label,records:rows,latestDate:last(rows)?.date,dataThrough:D.dataThrough,reportIds:unique(rows.flatMap(r=>r.reportIds)),recordPage:i+1,recordPages:Math.ceil(records.length/4),sourceHash:D.sourceHash});
   }
  }
- out.forEach((s,i)=>{const related=out.filter(x=>x.title===s.title);s.index=i;s.count=out.length;s.exportPart=related.indexOf(s)+1;s.exportParts=related.length;s.fileName=exportFileName(s);s.treatmentContext=treatmentContext(s,D);s.treatmentDates=verifiedCourses(D).map(t=>({date:t.date,cycle:t.cycle}));s.firstDoseDate=s.treatmentDates[0]?.date;s.milestoneCards=milestoneCards(s,D);});
+ out.forEach((s,i)=>{const related=out.filter(x=>x.title===s.title);s.index=i;s.count=out.length;s.exportPart=related.indexOf(s)+1;s.exportParts=related.length;s.fileName=exportFileName(s);s.treatmentContext=treatmentContext(s,D);s.treatmentDates=verifiedCourses(D).map(t=>({date:t.date,cycle:t.cycle,displayRegimen:t.displayRegimen||t.regimen,familyConfirmed:Boolean(t.sourceNote?.includes("家属"))}));s.firstDoseDate=s.treatmentDates[0]?.date;s.milestoneCards=milestoneCards(s,D);});
  return out;
 }
 function facts(sheet){
@@ -669,7 +669,7 @@ function facts(sheet){
    return [{text:'本次：主要计数 '+counts.metricIds.length+' 项在参考范围内',color:C.green},{text:'嗜酸性粒细胞两项 ↑ · RDW 两项 ↓',color:C.amber}];
  }
  const discrepancy=recent.find(m=>last(m.points).flagNote);
- if(discrepancy){const p=last(discrepancy.points),arrow=p.flag==='low'?'↓':p.flag==='high'?'↑':'';const bound=p.reference?.low===p.value?'下限':p.reference?.high===p.value?'上限':'界限';return [{text:label(discrepancy)+' '+p.display+' '+arrow+'（原报告标记）',color:C.amber},{text:'数值等于打印参考'+bound+'；详见表下附注',color:C.muted}];}
+ if(discrepancy){const p=last(discrepancy.points),arrow=p.flag==='low'?'↓':p.flag==='high'?'↑':'';const bound=p.reference?.low===p.value?'下限':p.reference?.high===p.value?'上限':'界限';return [{text:label(discrepancy)+' '+p.display+' '+arrow+'（原报告标记）',color:C.amber},{text:'数值等于打印参考'+bound+'',color:C.muted}];}
  const recovery=recent.filter(s=>s.points.length>1&&status(last(s.points))==='normal'&&['high','low'].includes(status(s.points[s.points.length-2])));
  const high=recent.filter(s=>status(last(s.points))==='high'), low=recent.filter(s=>status(last(s.points))==='low');
  const out=[];
@@ -683,7 +683,7 @@ function facts(sheet){
 function footnotes(sheet){
  if(sheet.kind!=='labs')return ['来源：吉林市中心医院 · 检查 '+sheet.reportIds.join('、'),'保留原报告的“考虑”“可疑”等表述。'];
  const lines=[colorLegend+'；仅范围外着色，颜色不表示医学分级。',timingLegend,'↑ / ↓：保留原报告标记。— 表示该日未提供此项结果；旧值保留在原日期列。','小趋势图按实际检查日期次序等距排列；缺测不连线，各行纵轴独立。'];
- if(sheet.milestones?.length)lines.push('顶部卡片为已发生的诊疗节点；仅有事件的日期不产生化验数值。');
+ if(sheet.milestones?.length)lines.push('顶部时间线按治疗周期显示检查日期；仅有事件的日期不产生化验数值。');
  for(const m of sheet.metrics)for(const p of m.points)if(p.flagNote)lines.push(short(p.date)+' '+label(m)+'：'+p.flagNote);
  const differing=new Map();
  for(const s of sheet.metrics){if(!s.points.length)continue;const ref=last(s.points).reference;
@@ -737,41 +737,88 @@ function compactColumns(sheet,width=Math.max(1440,670+sheet.dates.length*112)+23
  return {width,dense:true,nameW:230,refX:310,refW:110,refCenter:365,
   repeatX:start+(n-1)*step,repeatW:230,columns:sheet.dates.map((date,i)=>({date,x:start+i*step+(i===n-1?230:0),w:step})),sparkX:width-200,sparkEnd:width-80,sparkCenter:width-140};
 }
-function labHeaderBottom(sheet){return 380+Math.ceil((sheet.milestoneCards||[]).length/4)*112;}
-function drawMilestoneCards(ctx,sheet,W){
- const cards=sheet.milestoneCards||[],gap=20,cardW=(W-128-3*gap)/4,cardH=94,top=380;
- write(ctx,'诊疗节点',64,top-20,25,C.green,'left',600);
- write(ctx,sheet.firstDoseDate?'以首次给药为参照':'实际检查记录',W-64,top-20,18,C.muted,'right');
- cards.forEach((e,i)=>{
-  const col=i%4,row=Math.floor(i/4),x=64+col*(cardW+gap),y=top+row*112;
-  const key=e.kind==='diagnosis'||e.kind==='treatment',fill=e.kind==='treatment'?C.amber:key?C.green:'#f7f8f2',ink=key?C.paper:C.ink;
-  ctx.save();roundedPanel(ctx,x,y,cardW,cardH,10,fill);ctx.strokeStyle=key?fill:'#8b9c84';ctx.lineWidth=e.date===sheet.latestDate?3:1.5;ctx.setLineDash([]);ctx.stroke();ctx.restore();
-  fit(ctx,e.date,x+14,y+27,128,22,ink,'left',600);
-  fit(ctx,e.label,x+cardW-14,y+27,cardW-152,22,ink,'right',600);
-  stroke(ctx,x+14,y+43,x+cardW-14,y+43,true,key?'#d3d6c6':C.line);
-  fit(ctx,e.phase,x+14,y+72,cardW-28,19,key?'#f3eee3':C.green,'left',500);
-  if(col<3&&i<cards.length-1)write(ctx,'→',x+cardW+gap/2,y+55,18,C.muted,'center');
- });
- return labHeaderBottom(sheet);
-}
-function compactHeader(ctx,sheet,W){
- write(ctx,sheet.title,64,78,42,C.ink,'left',600);
- write(ctx,'医生版 · '+sheet.dates[0]+' — '+last(sheet.dates),64,119,21,C.muted);
- write(ctx,'最新检查 '+sheet.latestDate,W-64,73,25,C.ink,'right',700);
- write(ctx,sheet.metrics.length+' 项指标 · '+sheet.dates.length+' 次检查 · '+sheet.metrics.reduce((n,m)=>n+m.points.length,0)+' 个实测值',W-64,115,20,C.muted,'right');
- if(sheet.treatmentContext){const t=sheet.treatmentContext;roundedPanel(ctx,64,148,W-128,174,14,'#f1f2e9');
-  fit(ctx,t.dateLabel,84,188,590,26,C.ink,'left',600);fit(ctx,t.phaseLabel,W-84,188,590,24,C.ink,'right',600);
-  fit(ctx,t.regimenLabel,84,234,590,26,C.ink);fit(ctx,t.doseLabel,W-84,234,590,23,C.ink,'right');
-  if(t.nextPlan)fit(ctx,'第 '+t.nextPlan.cycle+' 周期计划：'+t.nextPlan.regimen+' · 开始日期待确认',84,285,W-168,22,C.amber,'left',500);
+// Draw only the verified doses and the dates measured on this sheet.
+// Each row holds up to four stages. Extra visits wrap within their own cycle.
+function labTimeline(sheet,W){
+ const first=sheet.dates[0],end=sheet.latestDate,courses=(sheet.treatmentDates||[]).filter(t=>t.date<=end);
+ const diagnosis=(sheet.milestones||[]).find(m=>m.kind==='diagnosis'&&m.date<=end);
+ if(!courses.length&&sheet.dates.length===1&&!diagnosis)return {rows:[],bottom:95};
+ const stages=[];
+ if(!courses.length||first<courses[0].date){
+  const before=sheet.firstDoseDate&&first<sheet.firstDoseDate;
+  stages.push({title:before?'治疗前':'检查记录',detail:'',dates:[]});
  }
- const bottom=drawMilestoneCards(ctx,sheet,W);
- facts(sheet).forEach((f,i)=>fit(ctx,f.text,i?W-64:64,bottom+24,(W-148)/2,23,f.color,i?'right':'left',500));
+ for(const [i,t] of courses.entries()){
+  if(courses[i+1]?.date<=first)continue;
+  const prior=courses[i-1]?.displayRegimen;
+  const changed=prior&&t.displayRegimen&&prior!==t.displayRegimen;
+  stages.push({title:'第 '+t.cycle+' 周期',course:t,changed,detail:t.displayRegimen||t.regimen||'',dates:[]});
+ }
+ for(const date of sheet.dates){
+  const g=last(stages.filter(s=>!s.course||s.course.date<=date));
+  const day=columnTiming(sheet,date).detail;
+  g.dates.push({date,day});
+ }
+ const crossYear=first.slice(0,4)!==end.slice(0,4)||stages.some(g=>g.course&&g.course.date.slice(0,4)!==end.slice(0,4));
+ const stamp=d=>crossYear?d.slice(2).replaceAll('-','/'):short(d);
+ if(diagnosis&&!stages[0].course)stages[0].detail=stamp(diagnosis.date)+'  '+diagnosis.label;
+ let top=104;
+ const rows=chunks(stages,4).map(group=>{
+  const width=(W-128)/group.length;
+  const perLine=Math.max(1,Math.floor((width-28)/(crossYear?119:88)));
+  const lines=Math.max(1,...group.map(s=>Math.ceil(s.dates.length/perLine)));
+  const row={top,width,perLine,group,lines};
+  top+=110+lines*64;
+  return row;
+ });
+ return {rows,stamp,bottom:top+8};
+}
+function compactHeader(ctx,sheet,W,layout){
+ const t=columnTiming(sheet,sheet.latestDate),date=sheet.treatmentContext?.dateLabel||'检查日期 '+sheet.latestDate;
+ const current=t.phase==='首次给药前'?t.detail:t.compact.includes('-')?t.phase+' · '+t.detail:t.phase;
+ fit(ctx,sheet.title,64,65,W*.33,41,C.ink,'left',700);
+ font(ctx,41,700);
+ const left=64+Math.min(ctx.measureText(sheet.title).width,W*.33)+28;
+ fit(ctx,sheet.metrics.length+' 项指标   /   '+sheet.dates.length+' 次检查',left,63,W*.55-left,22,C.muted);
+ fit(ctx,date+'    '+current,W-64,63,W*.43-64,26,C.green,'right',700);
+ for(const {top,width,perLine,group,lines} of layout.rows){
+  const height=92+lines*64;
+  background(ctx,64,top,W-128,height,'#f1f3eb');
+  group.forEach((g,i)=>{
+   const x=64+i*width,l=x+18,right=x+width-18,active=g.dates.some(d=>d.date===sheet.latestDate);
+   const accent=active?C.green:g.course?C.amber:C.muted;
+   if(active)background(ctx,x,top,width,height,'#e5eddf');
+   background(ctx,x,top,width,3,active?C.green:'#b7c5b2');
+   if(i)stroke(ctx,x,top+14,x,top+height-14,false,'#c7d0c0');
+   dot(ctx,l+6,top+1,accent,7);
+   fit(ctx,g.title,l,top+39,width*.44,26,accent,'left',700);
+   if(g.course){
+    fit(ctx,layout.stamp(g.course.date)+' 给药',right,top+39,width*.44,23,C.ink,'right',600);
+    const note=g.changed?'更换方案':g.course.familyConfirmed?'家属确认':'';
+    fit(ctx,g.detail,l,top+74,width-36-(note?94:0),25,C.ink,'left',600);
+    if(note)fit(ctx,note,right,top+73,86,19,g.changed?C.amber:C.muted,'right',500);
+   }else{
+    fit(ctx,g.detail||g.dates.length+' 次检查',l,top+74,width-36,24,C.ink,'left',600);
+   }
+   if(!g.dates.length)write(ctx,'无本项检测',l,top+122,20,C.muted);
+   for(const [j,visits] of chunks(g.dates,perLine).entries()){
+    const step=Math.min((width-32)/visits.length,layout.stamp(sheet.latestDate).length>5?152:116);
+    const y=top+89+j*64;
+    visits.forEach(({date,day},k)=>{
+     const cx=x+16+step*(k+.5),latest=date===sheet.latestDate;
+     if(latest)roundedPanel(ctx,cx-step/2+2,y,step-4,58,7,C.green);
+     fit(ctx,layout.stamp(date),cx,y+24,step-7,22,latest?C.paper:C.ink,'center',600);
+     fit(ctx,day==='治疗时间未录入'?'检查':day,cx,y+48,step-7,19,latest?C.paper:'#556452','center',500);
+    });
+   }
+  });
+ }
 }
 function renderLab(sheet,document){
  const bands=dateBands(sheet.dates),W=compactColumns(sheet).width,M=64,R=W-M,canvas=document.createElement('canvas');canvas.width=W;
- let ctx=canvas.getContext('2d');const cards=sheet.milestoneCards||[];
- let cursor=labHeaderBottom(sheet)+54;
- const sections=sheet.metricSections||[{title:sheet.title,metricIds:sheet.metrics.map(m=>m.id)}],bandHeaders=[];
+ let ctx=canvas.getContext('2d');const layout=labTimeline(sheet,W);
+ let cursor=layout.bottom;
+ const sections=sheet.metricSections||[{title:sheet.title,metricIds:sheet.metrics.map(m=>m.id)}];
  const blocks=sections.flatMap(section=>bands.map((dates,bandIndex)=>{
   const col=compactColumns({...sheet,dates},W);
   const block={title:section.title+(bands.length>1?' · '+short(dates[0])+'—'+short(last(dates))+'（'+(bandIndex+1)+'/'+bands.length+'）':''),y:cursor,headerY:cursor+56,rowsY:cursor+160,col,dates};let y=block.rowsY;
@@ -781,10 +828,7 @@ function renderLab(sheet,document){
    const h=Math.max(76,20+titleLines.length*34+subtitleLines.length*24),row={m,y,h,titleLines,subtitleLines};y+=h;return row;
   });block.end=y;cursor=y+20;return block;
  }));
- const notes=footnotes(sheet);font(ctx,21);const noteLines=notes.flatMap(n=>linesOf(ctx,n,W-128)),bottom=last(blocks).end;
- canvas.height=bottom+64+noteLines.length*32;ctx=canvas.getContext('2d');background(ctx,0,0,W,canvas.height,C.paper);compactHeader(ctx,sheet,W);
- const phaseFor=date=>date===sheet.latestDate?'最新结果':(sheet.milestones||[]).find(e=>e.date===date&&e.kind==='review')?.label||(sheet.firstDoseDate&&date<sheet.firstDoseDate?'给药前':'复查结果');
- for(const band of bandHeaders){roundedPanel(ctx,M,band.y,W-2*M,54,9,'#eef1e7');write(ctx,(band.index===0?'最近检查 ':'历史检查 ')+band.dates[0]+' — '+last(band.dates),M+20,band.y+36,25,C.green,'left',600);write(ctx,'第 '+(band.index+1)+' 段 / '+bands.length,R-20,band.y+36,24,C.muted,'right');}
+ canvas.height=last(blocks).end+28;ctx=canvas.getContext('2d');background(ctx,0,0,W,canvas.height,C.paper);compactHeader(ctx,sheet,W,layout);
  for(const block of blocks){
   const col=block.col,latest=col.columns.find(c=>c.date===sheet.latestDate);
   background(ctx,M,block.y,W-2*M,56,C.green);write(ctx,block.title,M+24,block.y+38,30,C.paper,'left',600);write(ctx,block.rows.length+' 项',R-24,block.y+36,24,'#e9eee5','right',500);
@@ -839,17 +883,16 @@ fit(ctx,reference(ref)+(m.unit?' '+m.unit:''),col.repeatX+16,cy+24,col.repeatW-2
   }
   if(latest){ctx.save();ctx.strokeStyle='#8b9c84';ctx.lineWidth=3;ctx.setLineDash([]);ctx.strokeRect(col.repeatX,block.headerY,col.repeatW+latest.w,block.end-block.headerY);stroke(ctx,latest.x,block.headerY,latest.x,block.end,false,C.line);ctx.restore();}
  }
- noteLines.forEach((n,i)=>write(ctx,n,M,bottom+46+i*32,21,C.muted));return canvas;
+ return canvas;
 }
 
 function renderRecords(sheet,document){
  const W=1880,canvas=document.createElement('canvas');canvas.width=W;let ctx=canvas.getContext('2d');font(ctx,29);
- const rows=sheet.records.map(r=>({...r,lines:linesOf(ctx,r.summary,1140)}));font(ctx,25);const heights=rows.map(r=>Math.max(200,104+r.lines.length*43,120+linesOf(ctx,r.title,440).length*36));canvas.height=538+heights.reduce((a,b)=>a+b,0)+210+contextOffset(sheet);
+ const rows=sheet.records.map(r=>({...r,lines:linesOf(ctx,r.summary,1140)}));font(ctx,25);const heights=rows.map(r=>Math.max(200,104+r.lines.length*43,120+linesOf(ctx,r.title,440).length*36));canvas.height=538+heights.reduce((a,b)=>a+b,0)+28+contextOffset(sheet);
  ctx=canvas.getContext('2d');background(ctx,0,0,W,canvas.height,C.paper);header(ctx,sheet,W);ctx.translate(0,contextOffset(sheet));
  write(ctx,'按报告日期查看',104,443,29,C.ink,'left',500);write(ctx,'保留原报告结论及限定词',W-104,443,22,C.muted,'right');
  write(ctx,'日期 / 检查',104,506,25,C.muted);write(ctx,'报告结果',620,506,25,C.muted);let top=538;stroke(ctx,104,top,W-104,top,false);
  rows.forEach((r,i)=>{write(ctx,r.date,104,top+57,30,C.ink,'left',500);wrap(ctx,r.title,104,top+103,440,25,C.muted,36);r.lines.forEach((line,j)=>write(ctx,line,620,top+57+j*43,29));write(ctx,'检查 '+r.reportIds.join('、'),620,top+heights[i]-26,21,C.muted);top+=heights[i];stroke(ctx,104,top,W-104,top);});
- footnotes(sheet).forEach((n,i)=>wrap(ctx,n,104,top+62+i*46,W-208,23,C.muted,32));
  return canvas;
 }
 function render(sheet,document){return sheet.kind==='labs'?renderLab(sheet,document):renderRecords(sheet,document);}
