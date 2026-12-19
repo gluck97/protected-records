@@ -215,8 +215,8 @@ body:has(.v-present) .workspace{margin:0!important;width:100%}
 .v-visit .v-title h1{font-size:var(--v-title);line-height:1.33334;font-weight:600;color:#152822}
 .v-visit :is(h2,.v-question strong){display:flex;align-items:center;gap:10px;font-size:var(--v-section);line-height:1.4;font-weight:600;color:var(--v-green)}
 .v-visit h2 svg{width:1.1em;height:1.1em;flex:none}
-.v-visit :is(h3,dt,th,.v-title b,.v-bio span,.v-review b,.v-lead b,.v-course li>b,.v-strip b,.v-status b,.v-origin b,.v-study-line time,.v-pair-head){font-size:var(--v-text);font-weight:600;color:var(--v-green)}
-.v-visit :is(small,.v-foot,.v-when,.v-compare-note,.v-course p b){font-size:var(--v-note);font-weight:400;line-height:1.42857;color:var(--v-muted)}
+.v-visit :is(h3,dt,th,.v-title b,.v-bio span,.v-review b,.v-lead b,.v-course>li>b,.v-strip b,.v-status b,.v-origin b,.v-study-line time,.v-pair-head){font-size:var(--v-text);font-weight:600;color:var(--v-green)}
+.v-visit :is(small,.v-foot,.v-when,.v-compare-note,.v-course-note>b){font-size:var(--v-note);font-weight:400;line-height:1.42857;color:var(--v-muted)}
 .v-visit :is(.v-pending,.v-missing b){color:var(--v-muted)}
 .v-visit :is(.v-link,.v-ref,.v-pair-label a){background:transparent;text-decoration:none;color:var(--v-green);border:0;min-height:28px;padding:2px 0;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;box-shadow:none}
 .v-visit :is(.v-link,.v-ref,.v-pair-label a):hover{text-decoration:underline;text-underline-offset:4px}
@@ -238,29 +238,36 @@ body:has(.v-present) .workspace{margin:0!important;width:100%}
 .v-identity{display:grid;gap:var(--v-gap);padding:14px var(--v-pad);align-items:center;border-color:var(--v-line)}
 .v-title{display:flex;align-items:center;gap:3px 16px;flex-wrap:wrap}
 .v-title b,.v-identity p span{white-space:nowrap}
-.v-identity .v-title+p,.v-question p{margin-top:4px}
+.v-identity .v-title+p,.v-question .v-points{margin-top:4px}
 .v-question{border-left:2px solid #85af91;padding-left:var(--v-pad)}
 .v-panel{padding:0 var(--v-pad) var(--v-pad)}
 .v-heading,.v-actions,.v-strip,.v-status{display:flex;align-items:center;gap:4px 12px;justify-content:space-between;flex-wrap:wrap}
 .v-heading{margin:0 -16px 12px;min-height:48px;padding:6px var(--v-pad);border-radius:7px 7px 0 0;background:var(--v-band);border-bottom:1px solid var(--v-line)}
 .v-actions{justify-content:flex-start;gap:10px 24px;margin-top:12px}
+/* Independent points within a cell keep the surrounding type and a hanging indent. */
+.v-visit .v-points{margin:0;padding:0 0 0 1.15em;list-style:disc outside;font:inherit;color:inherit}
+.v-visit .v-points>li{display:list-item;margin:0;padding:0;font:inherit;color:inherit}
+.v-visit .v-points>li::marker{color:var(--v-green)}
+.v-visit .v-points>li+li{margin-top:2px}
+.v-visit .v-review .v-points{margin-top:3px}
 .v-items>div{display:grid;grid-template-columns:6.5em minmax(0,1fr)}
-.v-items>div+div,.v-course li+li{border-top:1px solid var(--v-line)}
+.v-items>div+div,.v-course>li+li{border-top:1px solid var(--v-line)}
 .v-items dt,.v-items dd{padding:8px 10px;display:block}
 .v-items dt{background:var(--v-soft);border-right:1px solid var(--v-line)}
 .v-items dd{padding-left:14px;padding-right:0}
 .v-wide>div{grid-template-columns:10em minmax(0,1fr)}
 .v-course{list-style:none;padding:0 0 0 1.15em}
-.v-course li{position:relative;display:grid;grid-template-columns:3.3em 4.65em minmax(0,1fr) auto;align-items:baseline;gap:0 .35em;padding:8px 0}
-.v-course li:before,.v-course li:after{content:'';position:absolute;left:-.87em;top:calc(8px + .75em)}
-.v-course li:not(:last-child):before{height:calc(100% + 1px);border-left:2px solid var(--v-line)}
-.v-course li:after{width:10px;height:10px;transform:translate(-4px,-50%);border-radius:50%;background:#90b798;box-shadow:0 0 0 3px #fff}
+.v-course>li{position:relative;display:grid;grid-template-columns:3.3em 4.65em minmax(0,1fr) auto;align-items:baseline;gap:0 .35em;padding:8px 0}
+.v-course>li:before,.v-course>li:after{content:'';position:absolute;left:-.87em;top:calc(8px + .75em)}
+.v-course>li:not(:last-child):before{height:calc(100% + 1px);border-left:2px solid var(--v-line)}
+.v-course>li:after{width:10px;height:10px;transform:translate(-4px,-50%);border-radius:50%;background:#90b798;box-shadow:0 0 0 3px #fff}
 .v-course .v-change:after{background:var(--v-green)}
-.v-course li>b,.v-course strong span{white-space:nowrap}
+.v-course>li>b,.v-course strong span{white-space:nowrap}
 .v-course em{color:var(--v-muted)}
 .v-course .v-change :is(em,strong){color:#126336}
-.v-visit .v-course p{grid-column:3/-1;padding-top:4px}
-.v-course p b{padding:2px 6px;background:var(--v-soft);border-radius:4px}
+.v-course-note{grid-column:3/-1;display:flex;align-items:baseline;gap:4px 12px;padding-top:4px}
+.v-course-note>b{flex:none}
+.v-course-note>b{padding:2px 6px;background:var(--v-soft);border-radius:4px}
 .v-strip,.v-review,.v-actions{border-top:1px solid var(--v-line);padding-top:10px;margin-top:10px}
 .v-strip{justify-content:flex-start;column-gap:18px}
 .v-visit .v-lead{margin-bottom:9px}
@@ -298,8 +305,9 @@ body:has(.v-present) .workspace{margin:0!important;width:100%}
  .v-nav button:before{display:none}
  .v-visit .v-nav{gap:5px}
  .v-visit .v-nav button[data-visit-mode]{padding-inline:8px}
- .v-visit .v-course li{grid-template-columns:3.25em 1fr}
- .v-visit .v-course li :is(strong,em,p){grid-column:1/-1}
+ .v-visit .v-course>li{grid-template-columns:3.25em 1fr}
+ .v-visit .v-course>li>:is(strong,em,.v-course-note){grid-column:1/-1}
+ .v-course-note{flex-direction:column}
  .v-items>div{grid-template-columns:6.4em minmax(0,1fr)}
  .v-items dd{padding-left:9px}
  .v-items :is(dt,dd){overflow-wrap:anywhere}
@@ -316,7 +324,7 @@ body:has(.v-present) .workspace{margin:0!important;width:100%}
 @container(min-width:961px){
  .v-body[data-visit-tab=summary] .v-strip{column-gap:10px}
  .v-body[data-visit-tab=summary] .v-strip span{white-space:nowrap}
- .v-body[data-visit-tab=summary] .v-course li{grid-template-columns:3.25em 4.5em minmax(0,1fr) auto}
+ .v-body[data-visit-tab=summary] .v-course>li{grid-template-columns:3.25em 4.5em minmax(0,1fr) auto}
  .v-status{gap:6px 10px}
 
  .v-status>span{padding-left:10px}
@@ -327,8 +335,8 @@ body:has(.v-present) .workspace{margin:0!important;width:100%}
   .v-body[data-visit-tab=summary] .v-heading{margin-bottom:8px}
   .v-body[data-visit-tab=summary] .v-panel{padding-bottom:10px}
   .v-items:not(.v-wide) :is(dt,dd){padding-block:6px}
-  .v-course:not(.v-expanded) li{padding-block:6px}
-  .v-course:not(.v-expanded) li:before,.v-course:not(.v-expanded) li:after{top:calc(6px + .75em)}
+  .v-course:not(.v-expanded)>li{padding-block:6px}
+  .v-course:not(.v-expanded)>li:before,.v-course:not(.v-expanded)>li:after{top:calc(6px + .75em)}
   .v-bio :is(b,span){padding-block:2px}
   .v-visit .v-table :is(th,td){padding-block:6px}
   .v-strip,.v-review{margin-top:7px;padding-top:7px}
@@ -339,8 +347,8 @@ body:has(.v-present) .workspace{margin:0!important;width:100%}
  @container(min-width:961px){
   .v-visit .v-nav nav a{padding-block:10px 7px}
   .v-items:not(.v-wide) :is(dt,dd){padding-block:4px}
-  .v-course:not(.v-expanded) li{padding-block:4px}
-  .v-course:not(.v-expanded) li:before,.v-course:not(.v-expanded) li:after{top:calc(4px + .75em)}
+  .v-course:not(.v-expanded)>li{padding-block:4px}
+  .v-course:not(.v-expanded)>li:before,.v-course:not(.v-expanded)>li:after{top:calc(4px + .75em)}
   .v-visit .v-lead{margin-bottom:5px}
   .v-visit .v-foot{margin-top:4px}
   .v-bio :is(b,span){padding-block:1px}
@@ -367,7 +375,7 @@ body:has(.v-present) .workspace{margin:0!important;width:100%}
 .v-pair-label{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;background:var(--v-soft)}
 .v-origin{gap:1px 5px}
 .v-visit .v-origin :is(.v-ref,.v-link){min-height:24px;padding:0;text-decoration:underline;text-decoration-color:#9cbbb2;text-underline-offset:3px}
-.v-visit .v-evidence p{margin-top:5px;text-wrap:pretty}
+.v-visit .v-evidence :is(p,.v-points){margin-top:5px;text-wrap:pretty}
 .v-evidence strong{white-space:nowrap}
 .v-compare-note{padding:10px 3px}
 .v-study-line{display:grid;grid-template-columns:1.15fr 1.53fr 1fr 1.25fr 1.32fr 1.7fr;padding:12px 10px 8px 0;margin-top:var(--v-gap)}
@@ -1669,16 +1677,19 @@ const Visit = (()=>{
  };
  const icon=title=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[title]||(title.includes('周期')?icons['治疗经过']:'M5 4h14v18H5zM9 4V2h6v2M9 9h6M9 13h6M9 17h3')}"/></svg>`;
  const section=(title,body,action='',cls='')=>`<section class="v-panel ${cls}"><div class="v-heading"><h2>${icon(title)}${title}</h2>${action}</div>${body}</section>`;
- const list=(items,cls='')=>`<dl class="v-items ${cls}">${items.map(([name,value])=>`<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
+ // Group related findings explicitly, so a measurement and its qualification stay together.
+ const points=items=>`<ul class="v-points">${items.map(item=>`<li>${item}</li>`).join('')}</ul>`;
+ const description=value=>Array.isArray(value)?points(value):value;
+ const list=(items,cls='')=>`<dl class="v-items ${cls}">${items.map(([name,value])=>`<div><dt>${name}</dt><dd>${description(value)}</dd></div>`).join('')}</dl>`;
  // C1 discharge record, orders pp.44–45. C2–3 discharge summaries and orders. C4 family report.
  const courses=[
   ['11/04','mFOLFOX6','首周期','出院记录','10/28 入院，11/08 出院。'],
   ['11/18','mFOLFOX6','沿用方案','第二次病历','11/17 入院，11/22 出院。'],
   ['12/02','FOLFOXIRI','加用伊立替康','第三次病历','12/01 入院，新方案第 1 周期。'],
-  ['12/16','mFOLFOXIRI','已开始','家属确认','已报奥沙利铂、伊立替康、亚叶酸钙及贝伐珠单抗。5-FU 接泵及完成情况待核。']
+  ['12/16','mFOLFOXIRI','已开始','家属确认',['已报奥沙利铂、伊立替康、亚叶酸钙及贝伐珠单抗。','5-FU 接泵及完成情况待核。']]
  ];
  function treatment(detail=false){
-  return `<ol class="v-course ${detail?'v-expanded':''}">${courses.map(([day,plan,event,source,note],i)=>`<li class="${i===2?'v-change':''}"><time>${day}</time><b>第 ${i+1} 周期</b><strong>${plan} <span>+ ${detail?'贝伐珠单抗':'Bev'}</span></strong>${detail||i===2||i===3?`<em>${!detail&&i===3?source:event}</em>`:''}${detail?`<p><b>${source}</b>　${note}</p>`:''}</li>`).join('')}</ol>
+  return `<ol class="v-course ${detail?'v-expanded':''}">${courses.map(([day,plan,event,source,note],i)=>`<li class="${i===2?'v-change':''}"><time>${day}</time><b>第 ${i+1} 周期</b><strong>${plan} <span>+ ${detail?'贝伐珠单抗':'Bev'}</span></strong>${detail||i===2||i===3?`<em>${!detail&&i===3?source:event}</em>`:''}${detail?`<div class="v-course-note"><b>${source}</b><div>${description(note)}</div></div>`:''}</li>`).join('')}</ol>
    <div class="v-strip"><span><b>末次贝伐珠单抗</b>　12/16 <small>（家属确认）</small></span><span class="v-pending">第 4 周期 5-FU 接泵待核</span></div>`;
  }
  function weight(){
@@ -1700,7 +1711,7 @@ const Visit = (()=>{
  }
  function diagnosis(){
   return section('病变范围',list([
-   ['直肠','中位直肠，下缘距肛缘 <b>8.9 cm</b>，长 5.7 cm，环周生长，跨腹膜反折。'],
+   ['直肠',['中位直肠，下缘距肛缘 <b>8.9 cm</b>，长 5.7 cm。','环周生长，跨腹膜反折。']],
    ['肝脏','双叶多发转移，11/02 增强 MRI 示约 <b>0.5–4.8 cm</b>。'],
    ['区域淋巴结','直肠系膜区及双侧髂内动脉旁，临床考虑转移。'],
    ['肺部','双肺胸膜下 <b>2–4 mm</b> 微结节，性质未定。']
@@ -1714,18 +1725,18 @@ const Visit = (()=>{
  function summary(){
   return `<header class="v-identity"><div><div class="v-title"><h1>直肠低分化腺癌伴多发肝转移</h1><b>初诊 cT3bN2aM1</b></div>
     <p>女　53 岁　<span>${weight()[0]}</span>　<span>入院 ECOG 0 分（12/01）</span></p></div>
-    <div class="v-question"><strong>本次会诊</strong><p>评估肝转移灶能否切除或消融，明确肝脏与直肠的治疗顺序。</p></div></header>
+    <div class="v-question"><strong>本次会诊</strong>${points(['评估肝转移灶能否切除或消融。','明确肝脏与直肠的治疗顺序。'])}</div></header>
    <div class="v-grid">
     ${diagnosis()}
     ${section('治疗经过',treatment(),go('course','给药详情'))}
     ${pathology()}
-    ${section('治疗反应',markers()+`<div class="v-review"><b>12/11 MRI 原片初评</b>　第三周期内，部分肝灶较前缩小，直肠局部肠壁较前变薄。<span class="v-pending">待正式报告核实。</span></div>`,go('blood','全部血检'))}
+    ${section('治疗反应',markers()+`<div class="v-review"><b>12/11 MRI 原片初评</b>　<small>第三周期内 · 待正式报告核实</small>${points(['部分肝灶较前缩小。','直肠局部肠壁较前变薄。'])}</div>`,go('blood','全部血检'))}
    </div>
    <div class="v-status"><h2>${icon('近期耐受')}近期耐受</h2><span><b>第 3 周期后</b>　呕吐、腹痛</span><span><b>12/15–16</b>　活动及进食减少</span><span><b>第 4 周期</b>　首日晚间恶心</span>${go('health','身体状况')}</div>`;
  }
  function doses(){
   return `<div class="hs-doctor">${Inpatient.matrix(true)}
-    <div class="hs-notes"><p>按三次入院记录换算 · 53 kg / 1.45 m²。5-FU 的 4 g 为备药量，泵入总量待核。第 4 周期暂无住院医嘱。</p></div>
+    <div class="hs-notes">${points(['按三次入院记录换算 · 53 kg / 1.45 m²。','5-FU 的 4 g 为备药量，泵入总量待核。','第 4 周期暂无住院医嘱。'])}</div>
     ${[Inpatient.stays[0],Inpatient.stays[2]].map(a=>`<details class="hs-more"><summary>${a.iri?'第 3 周期 · FOLFOXIRI 与中国改良版':'第 1、2 周期 · mFOLFOX6'}　剂量对照</summary>${Inpatient.comparison(a)}${Inpatient.evidence(a)}</details>`).join('')}
     <p class="hs-notes">医嘱页码　首次 42、44–45　·　第二次 8–9　·　第三次 10–11</p>
   </div>`;
@@ -1735,11 +1746,11 @@ const Visit = (()=>{
   return section('四个周期的给药记录',treatment(true),'<a class="v-link" href="#treatment?tab=records">住院病历 →</a>')+
    section('前三周期医嘱剂量',doses(),original('32','首次出院记录'))+
    `<div class="v-grid">${section('伊立替康与用药基因',list([
-    ['11/27 报告','UGT1A1 *6 GG（野生型），*28 TA6/TA7（杂合型）。报告判定为中间代谢型（IM），建议加强不良反应监测。'],
-    ['12/02 医嘱','伊立替康 200 mg，静滴 60 分钟。阿托品 0.25 mg，提前 30 分钟。']
+    ['11/27 报告',['UGT1A1 *6 GG（野生型），*28 TA6/TA7（杂合型）。','报告判定为中间代谢型（IM）。','报告建议加强不良反应监测。']],
+    ['12/02 医嘱',['伊立替康 200 mg，静滴 60 分钟。','阿托品 0.25 mg，提前 30 分钟。']]
    ])+'<p class="v-foot">第三次病历第 8 页（基因检测）、第 11 页（临时医嘱）。</p>')}
 
-   ${section('复查与给药时点',list([['12/11','第三周期第 10 天，肝脏及直肠 MRI。'],['12/15','第三周期第 14 天，血常规、生化、肿瘤标志物及 D-二聚体。'],['12/16','第四周期开始。以上两次复查均早于第四周期。']])+`<div class="v-actions">${go('scans','查看影像')}${go('blood','查看血检')}</div>`)}
+   ${section('复查与给药时点',list([['12/11','第三周期第 10 天，肝脏及直肠 MRI。'],['12/15','第三周期第 14 天，血常规、生化、肿瘤标志物及 D-二聚体。'],['12/16',['第四周期开始。','以上两次复查均早于第四周期。']]])+`<div class="v-actions">${go('scans','查看影像')}${go('blood','查看血检')}</div>`)}
    </div>`;
  }
  const viewer=(hash,label)=>`<a class="v-link" href="#imaging?mode=${hash}" target="_blank" rel="noopener">${label} ↗</a>`;
@@ -1783,45 +1794,45 @@ const Visit = (()=>{
  },true);
  function baseline(id,body){
   const [day,name,issued]=studies[id];
-  return `<div class="v-evidence"><div class="v-origin"><b>${day}　${name}</b>${original(id,issued+' 报告')}</div><p>${body}</p></div>`;
+  return `<div class="v-evidence"><div class="v-origin"><b>${day}　${name}</b>${original(id,issued+' 报告')}</div>${Array.isArray(body)?points(body):`<p>${body}</p>`}</div>`;
  }
  function review(label,body,links=''){
-  return `<div class="v-evidence"><div class="v-origin"><b>12/11　${label}</b>${links}</div><p>${body}</p></div>`;
+  return `<div class="v-evidence"><div class="v-origin"><b>12/11　${label}</b>${links}</div>${Array.isArray(body)?points(body):`<p>${body}</p>`}</div>`;
  }
  function scans(){
   const requested=new URLSearchParams(location.hash.split('?')[1]).get('area');
   const area=scanAreas.some(([id])=>id===requested)?requested:'all';
   const all=area==='all';
   const row=(title,left,right,focus='')=>`<section class="v-pair"><div class="v-pair-label"><h3>${title}</h3>${focus?`<a href="${scanLink(focus)}" aria-label="查看${title}详情">详情 →</a>`:''}</div><div class="v-before">${left}</div><div class="v-after">${right}</div></section>`;
-  const liver=baseline('29','肝内广泛转移，直径约 <strong>0.5–4.8 cm</strong>。左内叶较大灶约 <strong>4.8 × 3.9 cm</strong>。');
-  const liverNow=review('上腹部增强 MRI','部分肝灶缩小。静脉期与延迟期均见 <strong>6 处</strong>，另 <strong>4 处</strong>仅静脉期可疑。',film(31,37));
-  const rectum=baseline('26','中位直肠，长 <strong>5.7 cm</strong>，最厚 <strong>1.5 cm</strong>，下缘距肛缘 8.9 cm。跨腹膜反折。');
-  const rectumNow=review('直肠 MRI · T2','瘤床估长约 <strong>4.6 cm</strong>，局部壁厚约 <strong>8.7 mm</strong>，较前变薄。仍疑局部残留。',film(4,15));
+  const liver=baseline('29',['肝内广泛转移，直径约 <strong>0.5–4.8 cm</strong>。','左内叶较大灶约 <strong>4.8 × 3.9 cm</strong>。']);
+  const liverNow=review('上腹部增强 MRI',['部分肝灶缩小。','静脉期与延迟期均见 <strong>6 处</strong>。','另 <strong>4 处</strong>仅静脉期可疑。'],film(31,37));
+  const rectum=baseline('26',['中位直肠，下缘距肛缘 8.9 cm。','长 <strong>5.7 cm</strong>，最厚 <strong>1.5 cm</strong>。','跨腹膜反折。']);
+  const rectumNow=review('直肠 MRI · T2',['瘤床估长约 <strong>4.6 cm</strong>。','局部壁厚约 <strong>8.7 mm</strong>，较前变薄。','仍疑局部残留。'],film(4,15));
   const nodes=baseline('26','系膜内及直肠上动脉旁淋巴结超过 7 枚，最大短径约 <strong>7 mm</strong>。');
-  const nodesNow=review('盆腔 MRI · T2','右侧系膜内结节样影短径约 <strong>3.9 mm</strong>，疑似淋巴结。与初诊结节未逐枚匹配。',film(4,12));
-  const chest=baseline('11','双肺胸膜下 <strong>2–4 mm</strong> 微结节，性质未定。纵隔未见异常增大淋巴结。');
+  const nodesNow=review('盆腔 MRI · T2',['右侧系膜内结节样影短径约 <strong>3.9 mm</strong>，疑似淋巴结。','与初诊结节未逐枚匹配。'],film(4,12));
+  const chest=baseline('11',['双肺胸膜下 <strong>2–4 mm</strong> 微结节，性质未定。','纵隔未见异常增大淋巴结。']);
   const chestNow='<div class="v-evidence v-missing"><b>暂无复查胸部 CT 报告</b><p>12/11 检查为上腹部及盆腔 MRI，无法据此判断肺微结节变化。</p></div>';
   const main={
    all:row('肝脏',liver,liverNow,'liver')+row('直肠',rectum,rectumNow,'rectum')+row('淋巴结',nodes,nodesNow,'nodes')+row('胸部',chest,chestNow,'chest'),
    liver:row('肝内病灶',liver,liverNow)+
     row('较大病灶',baseline('22','肝内多发转移瘤，较大灶约 <strong>5.2 × 4.0 cm</strong>。'),
-       review('肝脏 MRI · 静脉期','双期均可见的 6 处轴位长径估计为 <strong>9.5–22.5 mm</strong>。M01 长径约 22.5 mm，未确认与初诊 CT 较大灶对应。',film(31,37)))+
-    row('病灶辨认',baseline('04','左右叶多发病灶约 0.5–4.7 cm，部分累及肝被膜。平扫时建议增强检查。'),
-       review('肝脏 MRI · 延迟期','M01–M06 在两个增强时相均可辨认。M07–M10 仅静脉期可疑，待逐灶确认。',film(35,34)))+
-    row('胆管及腹腔',baseline('29','肝内外胆管未扩张，腹腔内未见肿大淋巴结。'),review('上腹部 MRI','胆管未见明显扩张，腹腔淋巴结待核。',film(14,null,'T2 脂抑 S14'))),
+       review('肝脏 MRI · 静脉期',['双期均可见的 6 处轴位长径估计为 <strong>9.5–22.5 mm</strong>。','M01 长径约 22.5 mm，未确认与初诊 CT 较大灶对应。'],film(31,37)))+
+    row('病灶辨认',baseline('04',['左右叶多发病灶约 0.5–4.7 cm，部分累及肝被膜。','平扫时建议增强检查。']),
+       review('肝脏 MRI · 延迟期',['M01–M06 在两个增强时相均可辨认。','M07–M10 仅静脉期可疑，待逐灶确认。'],film(35,34)))+
+    row('胆管及腹腔',baseline('29',['肝内外胆管未扩张。','腹腔内未见肿大淋巴结。']),review('上腹部 MRI',['胆管未见明显扩张。','腹腔淋巴结待核。'],film(14,null,'T2 脂抑 S14'))),
    rectum:row('病变范围',rectum,rectumNow)+
-    row('壁厚与长度',baseline('22','中上段直肠壁厚约 1.8 cm，长度约 4 cm。直肠 MRI 报告测值见上行。'),
-       review('直肠 MRI · T2','以 S4 第 15 幅估测局部壁厚。结合 S2、S3、S4 描线，下缘距肛缘估计约 8.9 cm，瘤床端点待核。',film(2,null,'矢状位 S2')))+
-    row('局部侵犯',baseline('26','报告分期 <strong>mrT3b N2a Mx</strong>。正文记侵入系膜脂肪 0.9 cm，紧贴腹膜反折。'),
-       review('直肠 MRI · 原片复核','壁外浸润征象较前减轻，仍见细条索。仍靠近反折，是否跨越及浸润深度待核。'))+
-    row('MRF / EMVI',baseline('26','系膜筋膜（MRF）正文阴性。壁外血管侵犯（EMVI）正文为 ±，诊断为 +。'),
-       review('直肠 MRI · 原片复核','MRF 倾向阴性，前方间隙待核。EMVI 征象不明显，尚不能确认转阴。')),
+    row('壁厚与长度',baseline('22',['中上段直肠壁厚约 1.8 cm，长度约 4 cm。','直肠 MRI 报告测值见上行。']),
+       review('直肠 MRI · T2',['以 S4 第 15 幅估测局部壁厚。','结合 S2、S3、S4 描线，下缘距肛缘估计约 8.9 cm，瘤床端点待核。'],film(2,null,'矢状位 S2')))+
+    row('局部侵犯',baseline('26',['报告分期 <strong>mrT3b N2a Mx</strong>。','正文记侵入系膜脂肪 0.9 cm，紧贴腹膜反折。']),
+       review('直肠 MRI · 原片复核',['壁外浸润征象较前减轻，仍见细条索。','仍靠近反折，是否跨越及浸润深度待核。']))+
+    row('MRF / EMVI',baseline('26',['系膜筋膜（MRF）正文阴性。','壁外血管侵犯（EMVI）正文为 ±，诊断为 +。']),
+       review('直肠 MRI · 原片复核',['MRF 倾向阴性，前方间隙待核。','EMVI 征象不明显，尚不能确认转阴。'])),
    nodes:row('系膜内',nodes,nodesNow)+
-    row('髂内区域',baseline('22','直肠系膜区及双侧髂内动脉旁结节考虑转移。上述区域较大者短径约 <strong>11 mm</strong>。'),
-       review('盆腔 MRI','未见可与 CT 逐枚配对的髂内结节测值。系膜内 3.9 mm 不代表髂内结节。'))+
+    row('髂内区域',baseline('22',['直肠系膜区及双侧髂内动脉旁结节考虑转移。','上述区域较大者短径约 <strong>11 mm</strong>。']),
+       review('盆腔 MRI',['未见可与 CT 逐枚配对的髂内结节测值。','系膜内 3.9 mm 不代表髂内结节。']))+
     row('髂外 / 腹股沟',baseline('26','双侧髂外及腹股沟多发小淋巴结，最大短径约 <strong>5 mm</strong>。'),
-       review('盆腔 MRI · 脂抑 T2','髂外代表性短径约 3–5 mm，腹股沟上部约 4–5 mm。下方另见约 5–6 mm 结节样影，性质待核。',film(9,41)))+
-    row('浅表区域',baseline('10','双侧颈部、腋窝及腹股沟未见明确异常肿大淋巴结。'),'<div class="v-evidence v-missing"><b>未见同类复查</b><p>浅表超声未覆盖盆腔深部淋巴结。12 月盆腔 MRI 仅涉及部分腹股沟区域。</p></div>'),
+       review('盆腔 MRI · 脂抑 T2',['髂外代表性短径约 3–5 mm。','腹股沟上部约 4–5 mm。','下方另见约 5–6 mm 结节样影，性质待核。'],film(9,41)))+
+    row('浅表区域',baseline('10','双侧颈部、腋窝及腹股沟未见明确异常肿大淋巴结。'),'<div class="v-evidence v-missing"><b>未见同类复查</b>'+points(['浅表超声未覆盖盆腔深部淋巴结。','12 月盆腔 MRI 仅涉及部分腹股沟区域。'])+'</div>'),
    chest:row('肺部与纵隔',chest,chestNow)+row('其他发现',baseline('11','左上肺局部轻微慢性炎症及陈旧病灶。'),'<div class="v-evidence v-missing"><b>无对应胸部复查资料</b></div>')
   };
   const notes={
@@ -1842,9 +1853,9 @@ const Visit = (()=>{
  }
 
  function health(){
-  return `<div class="v-grid">${section('体能与营养',list([['入院体能','10/28、11/17、12/01 入院均为 ECOG 0 分。后两次入院均记 53 kg、1.45 m²（各次病历第 3 页）。'],['近期活动','12/14 易疲劳，能自理和走动。12/15–16 活动明显减少，需多休息。12/01 后暂无新评分。'],['体重',weight()[1]],['进食与饮水','12/15–16 恶心，进食明显减少，饮水和排尿如常。']]))}
+  return `<div class="v-grid">${section('体能与营养',list([['入院体能',['10/28、11/17、12/01 入院均为 ECOG 0 分。','后两次入院均记 53 kg、1.45 m²（各次病历第 3 页）。']],['近期活动',['12/14 易疲劳，能自理和走动。','12/15–16 活动明显减少，需多休息。','12/01 后暂无新评分。']],['体重',weight()[1]],['进食与饮水',['12/15–16 恶心，进食明显减少。','同期饮水和排尿如常。']]]))}
    ${section('重要病史',list([['消化系统','糜烂性胃炎病史。'],['既往手术','曾行腹腔镜盆腔手术。'],['慢性病史','入院时否认高血压、糖尿病、心脑血管病及肝炎病史。'],['过敏史','入院时否认药物及食物过敏。']]),original('32','出院记录'))}</div>
-   ${section('主要不适与复查',list([['11/23–26','曾有痰中血丝、鼻出血。'],['12/02–05','第三周期首夜呕吐 3 次、出汗，随后恶心、进食饮水减少。'],['12/10–12','曾短时心慌、出汗，口腔疼痛或溃疡，遇冷不适。'],['12/15 就诊前后','夜间上腹阵痛，排便后缓解，后仍轻微腹痛。同期 D-二聚体 590 → 1730 ng/mL。'],['12/16','第四周期首日晚间恶心、未呕吐，另有腹胀。家属反馈当时无明显出汗。']],'v-wide')+'<p class="v-foot">症状来自患者及家属反馈，按发生时间记录。腹痛后续评估结果待补。</p>',go('blood','核对化验'))}`;
+   ${section('主要不适与复查',list([['11/23–26','曾有痰中血丝、鼻出血。'],['12/02–05',['第三周期首夜呕吐 3 次、出汗。','随后恶心，进食和饮水减少。']],['12/10–12',['曾短时心慌、出汗。','口腔疼痛或溃疡。','遇冷不适。']],['12/15 就诊前后',['夜间上腹阵痛，排便后缓解，后仍轻微腹痛。','同期 D-二聚体 590 → 1730 ng/mL。']],['12/16',['第四周期首日晚间恶心，未呕吐，另有腹胀。','家属反馈当时无明显出汗。']]],'v-wide')+'<p class="v-foot">症状来自患者及家属反馈，按发生时间记录。腹痛后续评估结果待补。</p>',go('blood','核对化验'))}`;
  }
  function bloodDate(){
   const last=[...metrics.values()].flatMap(m=>m.points.map(p=>p.date)).sort().at(-1);
